@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../supabase';
 import { Link } from 'react-router-dom';
+import { Card, Button, Input, List, Popconfirm, Typography, message } from 'antd';
 import { Plus, Edit2, Trash2, Eye, Lock, FileText, Briefcase } from 'lucide-react';
+
+const { Title, Text } = Typography;
 
 export default function Admin() {
   const [projects, setProjects] = useState([]);
@@ -53,150 +56,142 @@ export default function Admin() {
   };
 
   const handleDeleteProject = async (id) => {
-    if (window.confirm('Are you sure you want to delete this project?')) {
-      try {
-        await db.deleteProject(id);
-        setProjects(projects.filter((p) => p.id !== id));
-      } catch (e) {
-        alert('Failed to delete project: ' + e.message);
-      }
+    try {
+      await db.deleteProject(id);
+      setProjects(projects.filter((p) => p.id !== id));
+      message.success('Project deleted');
+    } catch (e) {
+      message.error('Failed to delete project: ' + e.message);
     }
   };
 
   const handleDeleteBlog = async (id) => {
-    if (window.confirm('Are you sure you want to delete this blog post?')) {
-      try {
-        await db.deleteBlog(id);
-        setBlogs(blogs.filter((b) => b.id !== id));
-      } catch (e) {
-        alert('Failed to delete blog: ' + e.message);
-      }
+    try {
+      await db.deleteBlog(id);
+      setBlogs(blogs.filter((b) => b.id !== id));
+      message.success('Blog post deleted');
+    } catch (e) {
+      message.error('Failed to delete blog: ' + e.message);
     }
   };
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
-        <form onSubmit={handleLogin} className="w-full max-w-[400px] bg-white/5 border border-white/10 rounded-2xl p-8 backdrop-blur-md flex flex-col gap-6">
-          <div className="flex flex-col items-center gap-2 text-center">
-            <div className="p-3 bg-[#F598F2]/10 rounded-full text-[#F598F2]">
-              <Lock size={24} />
+      <div className="min-h-screen bg-black text-white flex items-center justify-center px-6 relative">
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-96 h-96 bg-[#F598F2]/5 rounded-full filter blur-[140px] pointer-events-none" />
+        <Card className="w-full max-w-[400px] !rounded-2xl !border-white/10 relative z-10">
+          <form onSubmit={handleLogin} className="flex flex-col gap-6">
+            <div className="flex flex-col items-center gap-2 text-center">
+              <div className="p-3 bg-[#F598F2]/10 rounded-full text-[#F598F2]">
+                <Lock size={24} />
+              </div>
+              <Title level={2} className="!text-white !text-xl !uppercase !tracking-wide !mb-0">Admin Portal</Title>
+              <Text className="!text-white/50 !text-xs">Enter password to manage projects and blogs.</Text>
             </div>
-            <h2 className="text-xl font-bold uppercase tracking-wide">Admin Portal</h2>
-            <p className="text-xs text-white/50">Enter password to manage projects and blogs.</p>
-          </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="admin-pass" className="text-[10px] uppercase font-semibold text-white/50">Passcode</label>
-            <input
-              id="admin-pass"
-              type="password"
-              placeholder="e.g. sajal"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-black/60 border border-white/15 focus:border-[#F598F2] outline-none rounded-lg px-4 py-2.5 text-sm text-white transition-all"
-            />
-            {authError && <p className="text-xs text-red-400 mt-1 font-semibold">{authError}</p>}
-          </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="admin-pass" className="text-[10px] uppercase font-semibold text-white/50">Passcode</label>
+              <Input.Password
+                id="admin-pass"
+                placeholder="e.g. sajal"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              {authError && <Text className="!text-red-400 !text-xs !mt-1 !font-semibold">{authError}</Text>}
+            </div>
 
-          <button
-            type="submit"
-            className="w-full py-2.5 bg-[#F598F2] hover:bg-[#eb7de7] transition-all text-black font-bold text-xs uppercase tracking-wider rounded-lg"
-          >
-            Unlock Dashboard
-          </button>
-        </form>
+            <Button type="primary" htmlType="submit" block className="!font-bold !uppercase !tracking-wider !text-xs">
+              Unlock Dashboard
+            </Button>
+          </form>
+        </Card>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen w-full bg-black text-white pt-36 pb-24 px-6 flex justify-center relative">
+      <div className="absolute top-0 right-1/4 w-80 h-80 bg-[#F598F2]/5 rounded-full filter blur-[100px] pointer-events-none" />
       <div className="w-full max-w-[1340px] flex flex-col gap-12 relative z-10">
-        
+
         {/* Header */}
         <div className="flex justify-between items-start gap-4 flex-wrap">
           <div className="flex flex-col gap-2">
             <span className="text-xs font-mono uppercase text-[#F598F2] tracking-widest">Dashboard</span>
-            <h1 className="text-4xl font-extrabold uppercase tracking-tight">Admin Console</h1>
+            <Title level={1} className="!text-white !text-4xl !font-extrabold !uppercase !tracking-tight !mb-0">Admin Console</Title>
           </div>
-          <button
-            onClick={handleLogout}
-            className="px-4 py-2 border border-white/10 hover:border-white/30 hover:text-red-400 rounded-lg text-xs uppercase font-semibold transition-all bg-white/5"
-          >
+          <Button danger onClick={handleLogout} className="!text-xs !uppercase !font-semibold">
             Lock Dashboard
-          </button>
+          </Button>
         </div>
 
         {/* Content sections */}
         <div className="grid grid-cols-2 gap-12 mobile:grid-cols-1">
-          
+
           {/* 1. Projects Section */}
           <div className="flex flex-col gap-6">
             <div className="flex justify-between items-center border-b border-white/10 pb-4">
-              <h2 className="text-xl font-bold uppercase tracking-tight flex items-center gap-2">
+              <Title level={2} className="!text-white !text-xl !font-bold !uppercase !tracking-tight !mb-0 flex items-center gap-2">
                 <Briefcase size={20} className="text-[#F598F2]" /> Projects ({projects.length})
-              </h2>
-              <Link
-                to="/admin/project/new"
-                className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-[#F598F2] hover:text-white rounded-lg text-[10px] uppercase font-bold tracking-wider flex items-center gap-1 transition-all"
-              >
-                <Plus size={12} /> New Project
+              </Title>
+              <Link to="/admin/project/new">
+                <Button type="text" icon={<Plus size={12} />} className="!text-[#F598F2] !text-[10px] !uppercase !font-bold !tracking-wider">
+                  New Project
+                </Button>
               </Link>
             </div>
 
-            <div className="flex flex-col gap-3 max-h-[500px] overflow-y-auto pr-2">
-              {projects.length === 0 ? (
-                <p className="text-sm text-white/40">No projects yet.</p>
-              ) : (
-                projects.map((p) => (
-                  <div key={p.id} className="p-4 bg-white/5 border border-white/10 rounded-xl flex items-center justify-between gap-4">
+            <List
+              className="max-h-[500px] overflow-y-auto pr-2"
+              dataSource={projects}
+              locale={{ emptyText: <p className="text-sm text-white/40">No projects yet.</p> }}
+              renderItem={(p) => (
+                <Card size="small" className="!mb-3 !rounded-xl !border-white/10">
+                  <div className="flex items-center justify-between gap-4">
                     <div className="overflow-hidden">
                       <h4 className="font-bold text-sm text-white truncate">{p.title}</h4>
                       <p className="text-xs text-white/50 mt-1 line-clamp-1">{p.description}</p>
                     </div>
                     <div className="flex gap-2 shrink-0">
-                      <Link
-                        to={`/admin/project/edit/${p.id}`}
-                        className="p-2 bg-white/5 border border-white/10 text-white/70 hover:text-[#F598F2] rounded-lg transition-colors"
-                        title="Edit Project"
-                      >
-                        <Edit2 size={14} />
+                      <Link to={`/admin/project/edit/${p.id}`}>
+                        <Button size="small" type="text" icon={<Edit2 size={14} />} className="!text-white/70 hover:!text-[#F598F2]" title="Edit Project" />
                       </Link>
-                      <button
-                        onClick={() => handleDeleteProject(p.id)}
-                        className="p-2 bg-white/5 border border-white/10 text-white/70 hover:text-red-400 rounded-lg transition-colors"
-                        title="Delete Project"
+                      <Popconfirm
+                        title="Delete this project?"
+                        description="This action cannot be undone."
+                        onConfirm={() => handleDeleteProject(p.id)}
+                        okText="Delete"
+                        okButtonProps={{ danger: true }}
                       >
-                        <Trash2 size={14} />
-                      </button>
+                        <Button size="small" type="text" icon={<Trash2 size={14} />} className="!text-white/70 hover:!text-red-400" title="Delete Project" />
+                      </Popconfirm>
                     </div>
                   </div>
-                ))
+                </Card>
               )}
-            </div>
+            />
           </div>
 
           {/* 2. Blogs Section */}
           <div className="flex flex-col gap-6">
             <div className="flex justify-between items-center border-b border-white/10 pb-4">
-              <h2 className="text-xl font-bold uppercase tracking-tight flex items-center gap-2">
+              <Title level={2} className="!text-white !text-xl !font-bold !uppercase !tracking-tight !mb-0 flex items-center gap-2">
                 <FileText size={20} className="text-[#F598F2]" /> Blog Posts ({blogs.length})
-              </h2>
-              <Link
-                to="/admin/blog/new"
-                className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-[#F598F2] hover:text-white rounded-lg text-[10px] uppercase font-bold tracking-wider flex items-center gap-1 transition-all"
-              >
-                <Plus size={12} /> New Post
+              </Title>
+              <Link to="/admin/blog/new">
+                <Button type="text" icon={<Plus size={12} />} className="!text-[#F598F2] !text-[10px] !uppercase !font-bold !tracking-wider">
+                  New Post
+                </Button>
               </Link>
             </div>
 
-            <div className="flex flex-col gap-3 max-h-[500px] overflow-y-auto pr-2">
-              {blogs.length === 0 ? (
-                <p className="text-sm text-white/40">No blog posts yet.</p>
-              ) : (
-                blogs.map((b) => (
-                  <div key={b.id} className="p-4 bg-white/5 border border-white/10 rounded-xl flex items-center justify-between gap-4">
+            <List
+              className="max-h-[500px] overflow-y-auto pr-2"
+              dataSource={blogs}
+              locale={{ emptyText: <p className="text-sm text-white/40">No blog posts yet.</p> }}
+              renderItem={(b) => (
+                <Card size="small" className="!mb-3 !rounded-xl !border-white/10">
+                  <div className="flex items-center justify-between gap-4">
                     <div className="overflow-hidden">
                       <h4 className="font-bold text-sm text-white truncate">{b.title}</h4>
                       <div className="flex items-center gap-2 text-[10px] text-white/40 mt-1">
@@ -206,33 +201,26 @@ export default function Admin() {
                       </div>
                     </div>
                     <div className="flex gap-2 shrink-0">
-                      <Link
-                        to={`/blog/${b.id}`}
-                        target="_blank"
-                        className="p-2 bg-white/5 border border-white/10 text-white/70 hover:text-white rounded-lg transition-colors"
-                        title="View Post"
-                      >
-                        <Eye size={14} />
+                      <Link to={`/blog/${b.id}`} target="_blank">
+                        <Button size="small" type="text" icon={<Eye size={14} />} className="!text-white/70 hover:!text-white" title="View Post" />
                       </Link>
-                      <Link
-                        to={`/admin/blog/edit/${b.id}`}
-                        className="p-2 bg-white/5 border border-white/10 text-white/70 hover:text-[#F598F2] rounded-lg transition-colors"
-                        title="Edit Post"
-                      >
-                        <Edit2 size={14} />
+                      <Link to={`/admin/blog/edit/${b.id}`}>
+                        <Button size="small" type="text" icon={<Edit2 size={14} />} className="!text-white/70 hover:!text-[#F598F2]" title="Edit Post" />
                       </Link>
-                      <button
-                        onClick={() => handleDeleteBlog(b.id)}
-                        className="p-2 bg-white/5 border border-white/10 text-white/70 hover:text-red-400 rounded-lg transition-colors"
-                        title="Delete Post"
+                      <Popconfirm
+                        title="Delete this blog post?"
+                        description="This action cannot be undone."
+                        onConfirm={() => handleDeleteBlog(b.id)}
+                        okText="Delete"
+                        okButtonProps={{ danger: true }}
                       >
-                        <Trash2 size={14} />
-                      </button>
+                        <Button size="small" type="text" icon={<Trash2 size={14} />} className="!text-white/70 hover:!text-red-400" title="Delete Post" />
+                      </Popconfirm>
                     </div>
                   </div>
-                ))
+                </Card>
               )}
-            </div>
+            />
           </div>
 
         </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
+import { App as AntdApp } from 'antd';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
@@ -10,7 +11,7 @@ import AdminEditor from './pages/AdminEditor';
 
 export default function App() {
   return (
-    <div className="relative min-h-screen w-full bg-black text-white font-sans select-none overflow-x-hidden">
+    <AntdApp className="relative min-h-screen w-full bg-black text-white font-sans select-none overflow-x-hidden">
       <Navbar />
       <main className="min-h-screen">
         <Routes>
@@ -31,6 +32,6 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
-    </div>
+    </AntdApp>
   );
 }

@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { db } from '../supabase';
-import { ArrowLeft, Calendar, Tag, ExternalLink } from 'lucide-react';
+import { Card, Tag, Typography, Skeleton } from 'antd';
+import { ArrowLeft, Calendar, Tag as TagIcon, ExternalLink } from 'lucide-react';
+
+const { Title, Paragraph, Text } = Typography;
 
 export default function BlogPost() {
   const { id } = useParams();
@@ -21,7 +24,7 @@ export default function BlogPost() {
       });
   }, [id]);
 
-  // A light custom parser to render simple Markdown into React components safely
+  // A light custom parser to render simple Markdown into antd Typography components safely
   const renderMarkdown = (markdown) => {
     if (!markdown) return null;
     const lines = markdown.split('\n');
@@ -53,13 +56,13 @@ export default function BlogPost() {
 
       // Check Headings
       if (line.startsWith('# ')) {
-        return <h1 key={idx} className="text-3xl font-extrabold text-white mt-8 mb-4 uppercase tracking-tight">{line.slice(2)}</h1>;
+        return <Title key={idx} level={2} className="!text-white !mt-8 !mb-4 !uppercase !tracking-tight">{line.slice(2)}</Title>;
       }
       if (line.startsWith('## ')) {
-        return <h2 key={idx} className="text-2xl font-bold text-white mt-6 mb-3 uppercase tracking-tight">{line.slice(3)}</h2>;
+        return <Title key={idx} level={3} className="!text-white !mt-6 !mb-3 !uppercase !tracking-tight">{line.slice(3)}</Title>;
       }
       if (line.startsWith('### ')) {
-        return <h3 key={idx} className="text-xl font-semibold text-white mt-5 mb-2 uppercase">{line.slice(4)}</h3>;
+        return <Title key={idx} level={4} className="!text-white !mt-5 !mb-2 !uppercase">{line.slice(4)}</Title>;
       }
 
       // Check Bullet points
@@ -91,9 +94,9 @@ export default function BlogPost() {
 
       // Regular paragraph
       return (
-        <p key={idx} className="leading-relaxed text-base text-white/80 my-3">
+        <Paragraph key={idx} className="!leading-relaxed !text-base !text-white/80 !my-3">
           {parseLineFormatting(line)}
-        </p>
+        </Paragraph>
       );
     });
   };
@@ -141,8 +144,10 @@ export default function BlogPost() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-black text-white flex items-center justify-center">
-        <p className="text-sm font-semibold uppercase tracking-wider text-white/50">Loading article...</p>
+      <div className="min-h-screen w-full bg-black text-white pt-36 pb-24 px-6 flex justify-center">
+        <div className="w-full max-w-[800px]">
+          <Skeleton active paragraph={{ rows: 8 }} />
+        </div>
       </div>
     );
   }
@@ -150,7 +155,7 @@ export default function BlogPost() {
   if (!post) {
     return (
       <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center gap-4">
-        <h2 className="text-xl font-bold uppercase tracking-wide">Article Not Found</h2>
+        <Title level={2} className="!text-white !uppercase !tracking-wide">Article Not Found</Title>
         <Link to="/blog" className="text-xs font-bold uppercase text-[#F598F2] hover:underline flex items-center gap-1">
           <ArrowLeft size={12} /> Back to Blog
         </Link>
@@ -164,9 +169,9 @@ export default function BlogPost() {
   return (
     <div className="min-h-screen w-full bg-black text-white pt-36 pb-24 px-6 flex justify-center relative">
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-[#F598F2]/5 rounded-full filter blur-[150px] pointer-events-none" />
-      
+
       <div className="w-full max-w-[800px] flex flex-col gap-8 relative z-10">
-        
+
         {/* Back Link */}
         <Link to="/blog" className="text-xs font-bold uppercase tracking-wider text-white/50 hover:text-white flex items-center gap-1.5 transition-colors self-start">
           <ArrowLeft size={14} /> Back to Blog
@@ -174,12 +179,12 @@ export default function BlogPost() {
 
         {/* Heading Panel */}
         <div className="flex flex-col gap-4 border-b border-white/10 pb-6">
-          <span className="bg-[#F598F2]/10 border border-[#F598F2]/30 text-[#F598F2] text-[10px] uppercase font-bold tracking-wider px-3 py-1 rounded-full self-start">
+          <Tag className="!bg-[#F598F2]/10 !border-[#F598F2]/30 !text-[#F598F2] !text-[10px] !uppercase !font-bold !tracking-wider !px-3 !py-1 !rounded-full self-start">
             {post.category}
-          </span>
-          <h1 className="text-4xl font-extrabold uppercase leading-tight tracking-tight text-white">
+          </Tag>
+          <Title level={1} className="!text-white !uppercase !leading-tight !tracking-tight !mb-0 !text-4xl !font-extrabold">
             {post.title}
-          </h1>
+          </Title>
           <div className="flex items-center gap-4 text-xs text-white/40 font-mono">
             <span className="flex items-center gap-1">
               <Calendar size={12} /> {new Date(post.created_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}
@@ -197,26 +202,26 @@ export default function BlogPost() {
         )}
 
         {/* Article Body */}
-        <article className="prose prose-invert max-w-none text-white/95">
+        <article className="max-w-none text-white/95">
           {renderMarkdown(post.content)}
         </article>
 
         {/* Footer Tags & Links */}
         <div className="border-t border-white/10 pt-8 mt-6 flex flex-col gap-6">
-          
+
           {/* Tags */}
           <div className="flex flex-wrap gap-2">
             {post.tags?.map((tag) => (
-              <span key={tag} className="text-xs bg-white/5 border border-white/10 text-white/70 px-3 py-1 rounded-full flex items-center gap-1.5">
-                <Tag size={10} /> {tag}
-              </span>
+              <Tag key={tag} icon={<TagIcon size={10} />} className="!bg-white/5 !border-white/10 !text-white/70 !rounded-full">
+                {tag}
+              </Tag>
             ))}
           </div>
 
           {/* Related Links */}
           {post.related_links && post.related_links.trim().length > 0 && (
             <div className="flex flex-col gap-2">
-              <h4 className="text-xs uppercase font-bold text-white/40 tracking-wider">Related Reference Links</h4>
+              <Text className="!text-xs !uppercase !font-bold !text-white/40 !tracking-wider">Related Reference Links</Text>
               <div className="flex flex-col gap-1.5">
                 {post.related_links.split(',').map((pair, i) => {
                   const parts = pair.split(':');

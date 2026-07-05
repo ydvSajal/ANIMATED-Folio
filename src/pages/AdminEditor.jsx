@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { db } from '../supabase';
+import { Card, Input, Select, Segmented, Button, Typography, message } from 'antd';
 import { ArrowLeft, Save, Eye, Edit } from 'lucide-react';
+
+const { Title, Text } = Typography;
+const { TextArea } = Input;
 
 export default function AdminEditor() {
   const { id } = useParams();
@@ -77,7 +81,7 @@ export default function AdminEditor() {
   const handleSave = async (e) => {
     e.preventDefault();
     if (!title.trim()) {
-      alert('Title is required');
+      message.error('Title is required');
       return;
     }
 
@@ -109,9 +113,10 @@ export default function AdminEditor() {
       }
 
       setLoading(false);
+      message.success('Saved successfully');
       navigate('/admin');
     } catch (err) {
-      alert('Save failed: ' + err.message);
+      message.error('Save failed: ' + err.message);
       setLoading(false);
     }
   };
@@ -126,8 +131,9 @@ export default function AdminEditor() {
 
   return (
     <div className="min-h-screen w-full bg-black text-white pt-36 pb-24 px-6 flex justify-center relative">
+      <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-[#F598F2]/5 rounded-full filter blur-[140px] pointer-events-none" />
       <div className="w-full max-w-[800px] flex flex-col gap-8 relative z-10">
-        
+
         {/* Navigation back */}
         <button
           onClick={() => navigate('/admin')}
@@ -141,190 +147,171 @@ export default function AdminEditor() {
           <span className="text-xs font-mono uppercase text-[#F598F2] tracking-widest">
             {isEdit ? 'Modification' : 'Creation'} Mode
           </span>
-          <h1 className="text-3xl font-extrabold uppercase tracking-tight">
+          <Title level={1} className="!text-white !text-3xl !font-extrabold !uppercase !tracking-tight !mb-0">
             {isEdit ? 'Edit' : 'Create'} {isProject ? 'Project' : 'Blog Post'}
-          </h1>
+          </Title>
         </div>
 
         {/* Unified form */}
-        <form onSubmit={handleSave} className="flex flex-col gap-6 bg-white/5 border border-white/10 p-8 rounded-2xl backdrop-blur-md">
-          
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] uppercase font-semibold text-white/50">Title</label>
-            <input
-              type="text"
-              required
-              placeholder={isProject ? 'e.g. Smart Contract Parser' : 'e.g. How to use React 19 hooks'}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full bg-black/60 border border-white/15 focus:border-[#F598F2] outline-none rounded-lg px-4 py-2.5 text-sm text-white transition-all font-sans"
-            />
-          </div>
+        <Card className="!rounded-2xl !border-white/10">
+          <form onSubmit={handleSave} className="flex flex-col gap-6">
 
-          {isProject ? (
-            // Projects Fields
-            <>
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] uppercase font-semibold text-white/50">Description</label>
-                <textarea
-                  required
-                  rows={4}
-                  placeholder="Summarize the project's purpose and functionality..."
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="w-full bg-black/60 border border-white/15 focus:border-[#F598F2] outline-none rounded-lg px-4 py-2.5 text-sm text-white transition-all resize-none font-sans"
-                />
-              </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[10px] uppercase font-semibold text-white/50">Title</label>
+              <Input
+                required
+                placeholder={isProject ? 'e.g. Smart Contract Parser' : 'e.g. How to use React 19 hooks'}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] uppercase font-semibold text-white/50">Tech Stack (comma separated)</label>
-                <input
-                  type="text"
-                  placeholder="React, TypeScript, Solidity, Ethers.js"
-                  value={techStackInput}
-                  onChange={(e) => setTechStackInput(e.target.value)}
-                  className="w-full bg-black/60 border border-white/15 focus:border-[#F598F2] outline-none rounded-lg px-4 py-2.5 text-sm text-white transition-all"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 mobile:grid-cols-1">
+            {isProject ? (
+              // Projects Fields
+              <>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] uppercase font-semibold text-white/50">Code URL</label>
-                  <input
-                    type="url"
-                    placeholder="https://github.com/..."
-                    value={codeLink}
-                    onChange={(e) => setCodeLink(e.target.value)}
-                    className="w-full bg-black/60 border border-white/15 focus:border-[#F598F2] outline-none rounded-lg px-4 py-2.5 text-sm text-white transition-all"
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] uppercase font-semibold text-white/50">Demo URL</label>
-                  <input
-                    type="url"
-                    placeholder="https://..."
-                    value={demoLink}
-                    onChange={(e) => setDemoLink(e.target.value)}
-                    className="w-full bg-black/60 border border-white/15 focus:border-[#F598F2] outline-none rounded-lg px-4 py-2.5 text-sm text-white transition-all"
-                  />
-                </div>
-              </div>
-            </>
-          ) : (
-            // Blogs Fields
-            <>
-              <div className="grid grid-cols-2 gap-4 mobile:grid-cols-1">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] uppercase font-semibold text-white/50">Category</label>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="w-full bg-black/60 border border-white/15 focus:border-[#F598F2] outline-none rounded-lg px-4 py-2.5 text-sm text-white transition-all font-sans"
-                  >
-                    <option value="blog">Blog</option>
-                    <option value="hackathon">Hackathon</option>
-                    <option value="event">Event</option>
-                    <option value="project">Project</option>
-                    <option value="learning">Learning</option>
-                  </select>
-                </div>
-                
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] uppercase font-semibold text-white/50">Tags (comma separated)</label>
-                  <input
-                    type="text"
-                    placeholder="React, CSS, Frontend"
-                    value={tagsInput}
-                    onChange={(e) => setTagsInput(e.target.value)}
-                    className="w-full bg-black/60 border border-white/15 focus:border-[#F598F2] outline-none rounded-lg px-4 py-2.5 text-sm text-white transition-all"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] uppercase font-semibold text-white/50">Cover Image URL</label>
-                <input
-                  type="url"
-                  placeholder="https://images.unsplash.com/photo-..."
-                  value={coverImage}
-                  onChange={(e) => setCoverImage(e.target.value)}
-                  className="w-full bg-black/60 border border-white/15 focus:border-[#F598F2] outline-none rounded-lg px-4 py-2.5 text-sm text-white transition-all"
-                />
-              </div>
-
-              {/* Blog Content tab navigation (Edit/Preview) */}
-              <div className="flex flex-col gap-2 mt-2">
-                <div className="flex justify-between items-center border-b border-white/10 pb-2">
-                  <span className="text-[10px] uppercase font-semibold text-white/50">Content (Markdown)</span>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('edit')}
-                      className={`px-3 py-1 rounded-md text-[10px] uppercase font-bold flex items-center gap-1 ${
-                        activeTab === 'edit' ? 'bg-[#F598F2] text-black' : 'bg-white/5 text-white'
-                      }`}
-                    >
-                      <Edit size={10} /> Write
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('preview')}
-                      className={`px-3 py-1 rounded-md text-[10px] uppercase font-bold flex items-center gap-1 ${
-                        activeTab === 'preview' ? 'bg-[#F598F2] text-black' : 'bg-white/5 text-white'
-                      }`}
-                    >
-                      <Eye size={10} /> Preview
-                    </button>
-                  </div>
-                </div>
-
-                {activeTab === 'edit' ? (
-                  <textarea
+                  <label className="text-[10px] uppercase font-semibold text-white/50">Description</label>
+                  <TextArea
                     required
-                    rows={12}
-                    placeholder="# Write your thoughts here..."
-                    value={content}
-                    onChange={(e) => setContent(e.target.value)}
-                    className="w-full bg-black/60 border border-white/15 focus:border-[#F598F2] outline-none rounded-lg px-4 py-2.5 text-sm text-white transition-all font-mono"
+                    rows={4}
+                    placeholder="Summarize the project's purpose and functionality..."
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
                   />
-                ) : (
-                  <div className="p-4 bg-white/5 border border-white/10 rounded-lg min-h-[250px] overflow-y-auto max-h-[400px] text-sm text-white/80 leading-relaxed font-sans prose prose-invert">
-                    {content ? (
-                      content.split('\n').map((line, idx) => {
-                        if (line.startsWith('# ')) return <h1 key={idx} className="text-xl font-bold mt-4 mb-2 text-white">{line.slice(2)}</h1>;
-                        if (line.startsWith('## ')) return <h2 key={idx} className="text-lg font-bold mt-3 mb-2 text-white">{line.slice(3)}</h2>;
-                        if (line.startsWith('- ') || line.startsWith('* ')) return <li key={idx} className="ml-4 list-disc">{line.slice(2)}</li>;
-                        return <p key={idx} className="my-1.5">{line}</p>;
-                      })
-                    ) : (
-                      <span className="text-white/30 italic">Nothing to preview.</span>
-                    )}
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[10px] uppercase font-semibold text-white/50">Tech Stack (comma separated)</label>
+                  <Input
+                    placeholder="React, TypeScript, Solidity, Ethers.js"
+                    value={techStackInput}
+                    onChange={(e) => setTechStackInput(e.target.value)}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 mobile:grid-cols-1">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] uppercase font-semibold text-white/50">Code URL</label>
+                    <Input
+                      type="url"
+                      placeholder="https://github.com/..."
+                      value={codeLink}
+                      onChange={(e) => setCodeLink(e.target.value)}
+                    />
                   </div>
-                )}
-              </div>
-            </>
-          )}
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] uppercase font-semibold text-white/50">Demo URL</label>
+                    <Input
+                      type="url"
+                      placeholder="https://..."
+                      value={demoLink}
+                      onChange={(e) => setDemoLink(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </>
+            ) : (
+              // Blogs Fields
+              <>
+                <div className="grid grid-cols-2 gap-4 mobile:grid-cols-1">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] uppercase font-semibold text-white/50">Category</label>
+                    <Select
+                      value={category}
+                      onChange={setCategory}
+                      options={[
+                        { value: 'blog', label: 'Blog' },
+                        { value: 'hackathon', label: 'Hackathon' },
+                        { value: 'event', label: 'Event' },
+                        { value: 'project', label: 'Project' },
+                        { value: 'learning', label: 'Learning' },
+                      ]}
+                    />
+                  </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] uppercase font-semibold text-white/50">Related Reference Links (e.g. Label:URL,Label:URL)</label>
-            <input
-              type="text"
-              placeholder="GitHub:https://github.com/ydvSajal,Docs:https://react.dev"
-              value={relatedLinksInput}
-              onChange={(e) => setRelatedLinksInput(e.target.value)}
-              className="w-full bg-black/60 border border-white/15 focus:border-[#F598F2] outline-none rounded-lg px-4 py-2.5 text-sm text-white transition-all"
-            />
-          </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] uppercase font-semibold text-white/50">Tags (comma separated)</label>
+                    <Input
+                      placeholder="React, CSS, Frontend"
+                      value={tagsInput}
+                      onChange={(e) => setTagsInput(e.target.value)}
+                    />
+                  </div>
+                </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 bg-[#F598F2] hover:bg-[#eb7de7] transition-all text-black font-bold text-xs uppercase tracking-wider rounded-lg flex items-center justify-center gap-2 mt-4"
-          >
-            <Save size={14} /> {loading ? 'Saving...' : 'Save & Publish'}
-          </button>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[10px] uppercase font-semibold text-white/50">Cover Image URL</label>
+                  <Input
+                    type="url"
+                    placeholder="https://images.unsplash.com/photo-..."
+                    value={coverImage}
+                    onChange={(e) => setCoverImage(e.target.value)}
+                  />
+                </div>
 
-        </form>
+                {/* Blog Content tab navigation (Edit/Preview) */}
+                <div className="flex flex-col gap-2 mt-2">
+                  <div className="flex justify-between items-center border-b border-white/10 pb-2">
+                    <span className="text-[10px] uppercase font-semibold text-white/50">Content (Markdown)</span>
+                    <Segmented
+                      value={activeTab}
+                      onChange={setActiveTab}
+                      options={[
+                        { label: <span className="flex items-center gap-1 text-[10px] uppercase font-bold"><Edit size={10} /> Write</span>, value: 'edit' },
+                        { label: <span className="flex items-center gap-1 text-[10px] uppercase font-bold"><Eye size={10} /> Preview</span>, value: 'preview' },
+                      ]}
+                    />
+                  </div>
+
+                  {activeTab === 'edit' ? (
+                    <TextArea
+                      required
+                      rows={12}
+                      placeholder="# Write your thoughts here..."
+                      value={content}
+                      onChange={(e) => setContent(e.target.value)}
+                      className="!font-mono"
+                    />
+                  ) : (
+                    <div className="p-4 bg-white/5 border border-white/10 rounded-lg min-h-[250px] overflow-y-auto max-h-[400px] text-sm text-white/80 leading-relaxed font-sans">
+                      {content ? (
+                        content.split('\n').map((line, idx) => {
+                          if (line.startsWith('# ')) return <h1 key={idx} className="text-xl font-bold mt-4 mb-2 text-white">{line.slice(2)}</h1>;
+                          if (line.startsWith('## ')) return <h2 key={idx} className="text-lg font-bold mt-3 mb-2 text-white">{line.slice(3)}</h2>;
+                          if (line.startsWith('- ') || line.startsWith('* ')) return <li key={idx} className="ml-4 list-disc">{line.slice(2)}</li>;
+                          return <p key={idx} className="my-1.5">{line}</p>;
+                        })
+                      ) : (
+                        <span className="text-white/30 italic">Nothing to preview.</span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[10px] uppercase font-semibold text-white/50">Related Reference Links (e.g. Label:URL,Label:URL)</label>
+              <Input
+                placeholder="GitHub:https://github.com/ydvSajal,Docs:https://react.dev"
+                value={relatedLinksInput}
+                onChange={(e) => setRelatedLinksInput(e.target.value)}
+              />
+            </div>
+
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={loading}
+              icon={<Save size={14} />}
+              block
+              className="!font-bold !uppercase !tracking-wider !text-xs !mt-4"
+            >
+              {loading ? 'Saving...' : 'Save & Publish'}
+            </Button>
+
+          </form>
+        </Card>
 
       </div>
     </div>
