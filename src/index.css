@@ -1,0 +1,144 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+:root {
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: 'Figtree', sans-serif;
+  background-color: #000;
+  color: #fff;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #000;
+  color: #fff;
+  overflow-x: hidden;
+  font-family: 'Figtree', sans-serif;
+}
+
+/* Base animations */
+@keyframes videoFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(80px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes revealRight {
+  from {
+    opacity: 0;
+    transform: translateX(100px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes dotPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.45);
+  }
+}
+
+/* Animation Classes */
+.animate-reveal-up {
+  animation: revealUp 0.9s var(--ease-spring) forwards;
+}
+
+.animate-reveal-right {
+  animation: revealRight 0.9s var(--ease-spring) forwards;
+}
+
+.animate-dot-pulse {
+  animation: dotPulse 1.6s infinite ease-in-out;
+}
+
+/* Nav Link Underline sliding in from right on hover via scaleX transform */
+.nav-link-container {
+  position: relative;
+}
+
+.nav-link-underline {
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background-color: #fff;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s var(--ease-spring);
+}
+
+.nav-link-container:hover .nav-link-underline {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Role link translates 4px right on hover */
+.role-link {
+  transition: transform 0.4s var(--ease-spring), opacity 0.3s ease;
+}
+
+.role-link:hover {
+  transform: translateX(4px);
+}
+
+/* CTA Button Fill-up Hover Effect */
+.cta-button {
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+  z-index: 1;
+  transition: color 0.4s var(--ease-spring), border-color 0.4s var(--ease-spring);
+}
+
+.cta-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #F598F2;
+  transform: translateY(101%);
+  transition: transform 0.5s var(--ease-spring);
+  z-index: -1;
+}
+
+.cta-button:hover {
+  color: #000;
+  border-color: #F598F2;
+}
+
+.cta-button:hover::before {
+  transform: translateY(0);
+}
+
+/* Prefers Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-delay: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+    transform: none !important;
+  }
+}
